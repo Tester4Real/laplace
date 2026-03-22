@@ -1,4 +1,4 @@
-﻿/* ═══════════════════════════════════════════
+/* ═══════════════════════════════════════════
    PALETTE — thème clair
 ═══════════════════════════════════════════ */
 :root {
@@ -405,6 +405,10 @@ body.modal-open {
   overflow: hidden;
 }
 
+body.modal-open::before {
+  opacity: 0;
+}
+
 body::before {
   content: "";
   position: fixed;
@@ -668,6 +672,7 @@ body::after {
   align-items: center;
   justify-content: center;
   padding: 24px;
+  isolation: isolate;
 }
 
 .example-modal[hidden] {
@@ -677,9 +682,7 @@ body::after {
 .example-modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(17, 25, 38, .46);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(17, 25, 38, .54);
 }
 
 .example-modal-dialog {
@@ -687,12 +690,16 @@ body::after {
   z-index: 1;
   width: min(920px, 100%);
   max-height: min(760px, calc(100vh - 32px));
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 24px;
   border-radius: 28px;
   border: 1px solid rgba(255, 255, 255, .82);
   background: linear-gradient(180deg, rgba(255, 255, 255, .98), rgba(244, 248, 253, .98));
-  box-shadow: 0 28px 64px rgba(17, 25, 38, .22), 0 10px 28px rgba(17, 25, 38, .14);
+  box-shadow: 0 20px 42px rgba(17, 25, 38, .16), 0 8px 18px rgba(17, 25, 38, .1);
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  contain: layout paint;
 }
 
 .example-modal-header {
@@ -754,6 +761,7 @@ body::after {
   grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
   gap: 16px;
   align-items: start;
+  contain: layout;
 }
 
 .example-card {
@@ -761,9 +769,12 @@ body::after {
   border-radius: 22px;
   border: 1px solid rgba(20, 89, 184, .12);
   background: linear-gradient(180deg, rgba(255, 255, 255, .98), rgba(239, 245, 252, .98));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .92);
+  box-shadow: 0 1px 2px rgba(17, 25, 38, .04);
   min-width: 0;
   overflow: hidden;
+  contain: layout paint style;
+  content-visibility: auto;
+  contain-intrinsic-size: 420px;
 }
 
 .example-card-label {
@@ -831,6 +842,7 @@ body::after {
   overflow-y: hidden;
   padding-bottom: 2px;
   scrollbar-width: thin;
+  overscroll-behavior-x: contain;
 }
 
 .example-block-body .katex-display > .katex {
@@ -866,6 +878,7 @@ body::after {
   overflow-y: hidden;
   padding-bottom: 2px;
   scrollbar-width: thin;
+  overscroll-behavior-x: contain;
 }
 
 .example-step .katex-display > .katex {
