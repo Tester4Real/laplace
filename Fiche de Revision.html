@@ -1,0 +1,586 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche Laplace — MP2 ESST</title>
+
+<!-- Fonts: Atkinson Hyperlegible (lecture), Sora (UI), IBM Plex Mono (code) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Sora:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '\\[', right: '\\]', display: true},
+      {left: '\\(', right: '\\)', display: false}
+    ],
+    throwOnError: false,
+    strict: false
+  })">
+</script>
+
+<link rel="stylesheet" href="assets/css/fiche-laplace.css">
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div class="page-shell">
+<div class="header">
+  <div class="header-top">
+    <span class="eyebrow">Automatique · 2e année préparatoire MP</span>
+  </div>
+  <div class="header-main">
+    <div class="header-copy">
+      <h1>Transformée de Laplace &amp; Schémas Fonctionnels</h1>
+      <div class="hero-notes">
+        <span class="note-chip note-chip-danger">Rouge = pièges à éviter</span>
+        <span class="note-chip note-chip-blue">Bleu = formules à retenir</span>
+        <span class="note-chip note-chip-check">Checklist = contrôle intégré</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TABS ══ -->
+<div class="tabs-shell">
+  <div class="tabs" role="tablist" aria-label="Navigation de la fiche">
+    <button class="tab active" type="button" data-panel="reflex" role="tab" aria-selected="true" aria-controls="panel-reflex" onclick="show('reflex',this)">⚡ Réflexes</button>
+    <button class="tab" type="button" data-panel="direct" role="tab" aria-selected="false" aria-controls="panel-direct" onclick="show('direct',this)">🟦 Transformées</button>
+    <button class="tab" type="button" data-panel="decal" role="tab" aria-selected="false" aria-controls="panel-decal" onclick="show('decal',this)">🟨 Décalages</button>
+    <button class="tab" type="button" data-panel="inverse" role="tab" aria-selected="false" aria-controls="panel-inverse" onclick="show('inverse',this)">🟧 Inverse</button>
+    <button class="tab" type="button" data-panel="edo" role="tab" aria-selected="false" aria-controls="panel-edo" onclick="show('edo',this)">🟪 EDO</button>
+    <button class="tab" type="button" data-panel="sys" role="tab" aria-selected="false" aria-controls="panel-sys" onclick="show('sys',this)">⚙️ Systèmes</button>
+    <button class="tab" type="button" data-panel="blocs" role="tab" aria-selected="false" aria-controls="panel-blocs" onclick="show('blocs',this)">🔁 Schémas</button>
+  </div>
+</div>
+
+<main class="content-shell">
+
+
+<!-- ══════════ 🟦 TRANSFORMÉE DIRECTE ══════════ -->
+<div class="panel" id="panel-direct">
+
+  <div class="card">
+    <div class="ct">Idée clé</div>
+    <div class="f">
+      \[\text{Transformée directe :}\quad f(t)\longrightarrow F(p)\]
+      <strong>Reconnaître la famille du signal</strong>, appliquer la <strong>propriété utile</strong>, puis lire la table.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="standard-pairs">Transformées usuelles — mémoriser dans cet ordre</div>
+    <table>
+      <tr>
+        <th style="width:42%">\(f(t)\cdot U(t)\)</th>
+        <th style="width:38%">\(F(p)=\mathcal{L}\{f\}\)</th>
+        <th></th>
+      </tr>
+      <tr><td class="ft">\(\delta(t)\)</td>            <td class="Fp">\(1\)</td>                                        <td></td></tr>
+      <tr><td class="ft">\(U(t)\)</td>                 <td class="Fp">\(\dfrac{1}{p}\)</td>                             <td></td></tr>
+      <tr><td class="ft">\(t\)</td>                    <td class="Fp">\(\dfrac{1}{p^2}\)</td>                           <td></td></tr>
+      <tr><td class="ft">\(t^n\)</td>                  <td class="Fp">\(\dfrac{n!}{p^{n+1}}\)</td>                      <td></td></tr>
+      <tr style="border-top:2px solid var(--border2)">
+        <td class="ft">\(e^{-at}\)</td>                <td class="Fp">\(\dfrac{1}{p+a}\)</td>                           <td class="tnote tnote-muted">décalage \(p\to p+a\)</td>
+      </tr>
+      <tr><td class="ft">\(t\,e^{-at}\)</td>           <td class="Fp">\(\dfrac{1}{(p+a)^2}\)</td>                       <td></td></tr>
+      <tr><td class="ft">\(t^2 e^{-at}\)</td>          <td class="Fp">\(\dfrac{2}{(p+a)^3}\)</td>                       <td></td></tr>
+      <tr style="border-top:2px solid var(--border2)">
+        <td class="ft">\(\sin(\omega t)\)</td>         <td class="Fp">\(\dfrac{\omega}{p^2+\omega^2}\)</td>             <td class="tnote tnote-err">\(\omega\) au num.</td>
+      </tr>
+      <tr><td class="ft">\(\cos(\omega t)\)</td>       <td class="Fp">\(\dfrac{p}{p^2+\omega^2}\)</td>                  <td class="tnote tnote-ok">\(p\) au num.</td></tr>
+      <tr><td class="ft">\(e^{-at}\sin(\omega t)\)</td><td class="Fp">\(\dfrac{\omega}{(p+a)^2+\omega^2}\)</td>        <td class="tnote tnote-err">\(\omega\) au num.</td></tr>
+      <tr><td class="ft">\(e^{-at}\cos(\omega t)\)</td><td class="Fp">\(\dfrac{p+a}{(p+a)^2+\omega^2}\)</td>           <td class="tnote tnote-ok">\((p+a)\) au num.</td></tr>
+      <tr style="border-top:2px solid var(--border2)">
+        <td class="ft">\(t\sin(\omega t)\)</td>        <td class="Fp">\(\dfrac{2\omega p}{(p^2+\omega^2)^2}\)</td>     <td></td>
+      </tr>
+      <tr><td class="ft">\(t\cos(\omega t)\)</td>      <td class="Fp">\(\dfrac{p^2-\omega^2}{(p^2+\omega^2)^2}\)</td>  <td></td></tr>
+    </table>
+  </div>
+
+  <div class="warn" data-example-key="expo-sin-cos">
+    <strong>\(\sin\to\omega\)</strong> au numérateur &nbsp;·&nbsp; <strong>\(\cos\to p\)</strong> ou \((p+a)\) au numérateur &nbsp;·&nbsp; <strong>même dénominateur</strong> toujours
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="ct" data-example-key="calculation-properties">Propriétés de calcul rapide</div>
+      <table>
+        <tr><td class="ft">\(a f_1+b f_2\)</td>     <td class="Fp">\(aF_1+bF_2\)</td></tr>
+        <tr><td class="ft">\(f'(t)\)</td>           <td class="Fp">\(p\cdot F(p)\)</td></tr>
+        <tr><td class="ft">\(f''(t)\)</td>          <td class="Fp">\(p^2 F(p)\)</td></tr>
+        <tr><td class="ft">\(\int_0^t\!f\,ds\)</td> <td class="Fp">\(F(p)/p\)</td></tr>
+        <tr><td class="ft">\(e^{-at}f(t)\)</td>     <td class="Fp">\(F(p+a)\)</td></tr>
+        <tr><td class="ft">\(t\cdot f(t)\)</td>     <td class="Fp">\(-F'(p)\)</td></tr>
+        <tr><td class="ft">\(f_1*f_2\)</td>         <td class="Fp">\(F_1(p)\cdot F_2(p)\)</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="ct" data-example-key="expo-sin-cos">Formes expo / sin / cos</div>
+      <div class="f">
+        \[e^{-at}\;\to\;\frac{1}{p+a}\]
+        \[\sin(\omega t)\;\to\;\frac{\omega}{p^2+\omega^2},\qquad \cos(\omega t)\;\to\;\frac{p}{p^2+\omega^2}\]
+        \[e^{-at}\sin(\omega t)\;\to\;\frac{\omega}{(p+a)^2+\omega^2}\]
+        \[e^{-at}\cos(\omega t)\;\to\;\frac{p+a}{(p+a)^2+\omega^2}\]
+      </div>
+      <div class="ok"><strong>Réflexe</strong> : si un \(e^{-at}\) multiplie le signal, <strong>remplacer \(p\) par \(p+a\)</strong>.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="convolution-derivative">Convolution et dérivation en \(p\)</div>
+    <div class="f">
+      \[\int_0^t f_1(t-s)\,f_2(s)\,ds\;=\;\mathcal{L}^{-1}\!\left\{F_1(p)\cdot F_2(p)\right\}\]
+      \[\mathcal{L}\{t\cdot f(t)\}=-\frac{d}{dp}\bigl[F(p)\bigr]\]
+    </div>
+    <div class="ok"><strong>Convolution</strong> : ne pas intégrer dans le temps, <strong>multiplier dans Laplace</strong> puis revenir à la fin.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="trigo-identities">Identités trigo utiles</div>
+    <div class="f">
+      \[\cos^2 t=\frac{1+\cos 2t}{2}\]
+      \[\sin^2 t=\frac{1-\cos 2t}{2}\]
+      \[\sin\!\left(t-\frac{\pi}{4}\right)=\frac{\sin t-\cos t}{\sqrt{2}}\]
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══════════ 🟨 DÉCALAGES & SIGNAUX ══════════ -->
+<div class="panel" id="panel-decal">
+
+  <div class="card">
+    <div class="ct">Idée clé</div>
+    <div class="f">
+      \[\text{Décalage temporel :}\quad f(t-a)U(t-a)\longleftrightarrow e^{-ap}F(p)\]
+      Tout ce qui translate le temps se traite ici : <strong>retard</strong>, <strong>réécriture en \((t-a)\)</strong>, <strong>signaux par morceaux</strong>.
+    </div>
+  </div>
+
+  <div class="err" data-example-key="decalage-theorem">
+    ⚠️ <strong>Piège</strong> : \(\;f(t)\cdot U(t-a)\neq f(t-a)\cdot U(t-a)\)<br>
+    Le <strong>théorème de décalage</strong> ne s'applique <strong>QUE</strong> si \(f\) est aussi décalé de \(a\).
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="ct" data-example-key="decalage-theorem">Briques fondamentales</div>
+      <table>
+        <tr><td class="ft">\(f(t-a)U(t-a)\)</td>      <td class="Fp">\(e^{-ap}F(p)\)</td></tr>
+        <tr><td class="ft">\(U(t-a)\)</td>            <td class="Fp">\(\dfrac{e^{-ap}}{p}\)</td></tr>
+        <tr><td class="ft">\((t-a)\,U(t-a)\)</td>     <td class="Fp">\(\dfrac{e^{-ap}}{p^2}\)</td></tr>
+        <tr><td class="ft">\(\delta(t-a)\)</td>       <td class="Fp">\(e^{-ap}\)</td></tr>
+        <tr><td class="ft">\(U(t-a)-U(t-b)\)</td>     <td class="Fp">\(\dfrac{e^{-ap}-e^{-bp}}{p}\)</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="ct" data-example-key="decalage-theorem">Réflexe examen</div>
+      <div class="step"><div class="sn">1</div><div class="sb">Si \(U(t-a)\) apparaît, <strong>réécrire d'abord le signal en \((t-a)\)</strong>.</div></div>
+      <div class="step"><div class="sn">2</div><div class="sb">Si \(e^{-ap}\) est au numérateur, <strong>isoler \(F(p)\)</strong>, inverser, puis <strong>décaler à la fin</strong>.</div></div>
+      <div class="ok">Ne jamais appliquer le <strong>théorème de décalage</strong> sans vérifier la <strong>forme exacte</strong>.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="decalage-algorithm">Algorithme — \(f(t)\cdot U(t-a)\)</div>
+    <div class="step"><div class="sn">1</div><div class="sb"><strong>Réécrire \(t\)</strong> : \(\;t=(t-a)+a\)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sb"><strong>Développer \(f(t)\)</strong> en termes de \((t-a)\)</div></div>
+    <div class="step"><div class="sn">3</div><div class="sb"><strong>Chaque terme</strong> \(\;g_k(t-a)\cdot U(t-a)\;\to\;e^{-ap}\cdot G_k(p)\)</div></div>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="signal-piecewise">Signal par morceaux → Laplace</div>
+    <div class="step"><div class="sn">1</div><div class="sb">Repérer les <strong>ruptures de pente</strong> aux instants \(t=a,b,\ldots\)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sb"><strong>Rupture de pente</strong> : ajouter \(\Delta\text{pente}\times(t-a)\cdot U(t-a)\)</div></div>
+    <div class="step"><div class="sn">3</div><div class="sb"><strong>Saut de valeur</strong> : ajouter \(\text{saut}\times U(t-a)\)</div></div>
+    <div class="step"><div class="sn">4</div><div class="sb">\[\mathcal{L}\{(t-a)\,U(t-a)\}=\frac{e^{-ap}}{p^2}\]</div></div>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="double-decalage">Double décalage : \(e^{-2t}(t-2)^2 U(t-2)\)</div>
+    <div class="f">
+      \[e^{-2t}=e^{-2(t-2)}\cdot e^{-4}\]
+      \[\longrightarrow\;e^{-4}\cdot e^{-2(t-2)}\cdot(t-2)^2\cdot U(t-2)\]
+      \[g(t)=e^{-2t}t^2\;\longrightarrow\;G(p)=\frac{2}{(p+2)^3}\]
+      \[F(p)=e^{-4}\cdot e^{-2p}\cdot\frac{2}{(p+2)^3}\]
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══════════ 🟩 TRANSFORMÉE INVERSE ══════════ -->
+<div class="panel" id="panel-inverse">
+
+  <div class="card">
+    <div class="ct">Idée clé</div>
+    <div class="f">
+      \[\text{Transformée inverse :}\quad F(p)\longrightarrow f(t)\]
+      Ici, l'objectif est d'<strong>inverser sans calcul lourd</strong> dès qu'une <strong>forme standard</strong> apparaît.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="inverse-standard">Lecture directe des formes standard</div>
+    <table>
+      <tr>
+        <th style="width:40%">\(F(p)\)</th>
+        <th style="width:42%">\(f(t)\)</th>
+        <th></th>
+      </tr>
+      <tr><td class="Fp">\(\dfrac{1}{p+a}\)</td>                          <td class="ft">\(e^{-at}\)</td>                      <td></td></tr>
+      <tr><td class="Fp">\(\dfrac{1}{(p+a)^2}\)</td>                      <td class="ft">\(t\,e^{-at}\)</td>                   <td></td></tr>
+      <tr><td class="Fp">\(\dfrac{\omega}{p^2+\omega^2}\)</td>            <td class="ft">\(\sin(\omega t)\)</td>               <td class="tnote tnote-err">\(\omega\) au num.</td></tr>
+      <tr><td class="Fp">\(\dfrac{p}{p^2+\omega^2}\)</td>                 <td class="ft">\(\cos(\omega t)\)</td>               <td class="tnote tnote-ok">\(p\) au num.</td></tr>
+      <tr><td class="Fp">\(\dfrac{\omega}{(p+\alpha)^2+\omega^2}\)</td>   <td class="ft">\(e^{-\alpha t}\sin(\omega t)\)</td> <td></td></tr>
+      <tr><td class="Fp">\(\dfrac{p+\alpha}{(p+\alpha)^2+\omega^2}\)</td> <td class="ft">\(e^{-\alpha t}\cos(\omega t)\)</td> <td></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="inverse-standard">Lecture immédiate — reconnaître sans calcul</div>
+    <div class="step">
+      <div class="sn">1</div>
+      <div class="sb"><span class="mono">\(\dfrac{1}{p+a}\)</span> → expo simple \(\;e^{-at}\)</div>
+    </div>
+    <div class="step">
+      <div class="sn">2</div>
+      <div class="sb"><span class="mono">\(\dfrac{1}{(p+a)^2}\)</span> → terme \(\;t\,e^{-at}\)</div>
+    </div>
+    <div class="step">
+      <div class="sn">3</div>
+      <div class="sb">Structure <span class="mono">\(p^2+\omega^2\)</span> → famille \(\sin/\cos\) selon le numérateur</div>
+    </div>
+    <div class="step">
+      <div class="sn">4</div>
+      <div class="sb">Structure <span class="mono">\((p+\alpha)^2+\omega^2\)</span> → \(\sin/\cos\) amorti selon le numérateur</div>
+    </div>
+    <div class="ok">Objectif : <strong>identifier la famille</strong> de la transformée inverse avant même de commencer les calculs.</div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="ct" data-example-key="decompose-direct">Déjà décomposé = déjà gagné</div>
+      <div class="f">
+        \[\frac{A}{p+a}+\frac{B}{p+b}\;\longrightarrow\;A\,e^{-at}+B\,e^{-bt}\]
+        \[\frac{A}{p+a}+\frac{B}{p+b}+\frac{C}{(p+b)^2}\;\longrightarrow\;A\,e^{-at}+B\,e^{-bt}+C\,t\,e^{-bt}\]
+        \[\frac{A(p+\alpha)}{(p+\alpha)^2+\omega^2}+\frac{B\omega}{(p+\alpha)^2+\omega^2}\;\longrightarrow\;A\,e^{-\alpha t}\cos(\omega t)+B\,e^{-\alpha t}\sin(\omega t)\]
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct" data-example-key="retard-pur">Retard pur</div>
+      <div class="f">
+        \[\mathcal{L}^{-1}\!\left\{e^{-ap}\,F(p)\right\}=f(t-a)\cdot U(t-a)\]
+        Calculer d'abord \(\mathcal{L}^{-1}\{F(p)\}=f(t)\), puis décaler de \(a\).
+      </div>
+      <div class="warn">Toujours traiter le <strong>bloc sans \(e^{-ap}\)</strong> avant de faire le <strong>décalage final</strong>.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="inverse-algorithm">Algorithme — inverse de Laplace</div>
+    <div class="step"><div class="sn">1</div><div class="sb">\(\deg(\text{num})\geq\deg(\text{dén})\) ? → <strong>division euclidienne</strong></div></div>
+    <div class="step"><div class="sn">2</div><div class="sb">\(e^{-ap}\) au numérateur ? → <strong>isoler</strong> et <strong>décaler seulement à la fin</strong></div></div>
+    <div class="step"><div class="sn">3</div><div class="sb"><strong>Factoriser le dénominateur</strong> → pôles simples, doubles ou complexes</div></div>
+    <div class="step"><div class="sn">4</div><div class="sb"><strong>Décomposer en éléments simples</strong></div></div>
+    <div class="step"><div class="sn">5</div><div class="sb"><strong>Compléter le carré</strong> si besoin, puis <strong>normaliser le numérateur</strong></div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="ct" data-example-key="cover-up-real">Cover-up — résidus pour pôles réels</div>
+      <div class="f">
+        \[A=\bigl[(p+a)\cdot F(p)\bigr]_{p\,=\,-a}\]
+        \[F(p)=\frac{N(p)}{(p+a)(p+b)}=\frac{A}{p+a}+\frac{B}{p+b}\]
+      </div>
+      <div class="ok"><strong>Pôles simples</strong> : on lit souvent les coefficients sans système complet.</div>
+    </div>
+    <div class="card">
+      <div class="ct" data-example-key="normalization-sine">Piège classique — normalisation</div>
+      <div class="f">
+        \[p^2+bp+c\;\longrightarrow\;\Bigl(p+\tfrac{b}{2}\Bigr)^{\!2}+\omega^2,\qquad \omega^2=c-\tfrac{b^2}{4}\]
+        \[\frac{A}{(p+\alpha)^2+\omega^2}=\frac{A}{\omega}\cdot\frac{\omega}{(p+\alpha)^2+\omega^2}\]
+      </div>
+      <div class="warn">Pour lire un \(\sin\), le <strong>numérateur doit être exactement \(\omega\)</strong>.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="double-pole">Pôle double</div>
+    <div class="f">
+      \[F(p)=\frac{N(p)}{(p+a)(p+b)^2}=\frac{A}{p+a}+\frac{B}{p+b}+\frac{C}{(p+b)^2}\]
+      \(A\) : cover-up en \(p=-a\)<br>
+      \(C\) : cover-up sur \((p+b)^2 F\) en \(p=-b\)<br>
+      \(B\) : \(\;\dfrac{d}{dp}\!\left[(p+b)^2 F\right]_{p=-b}\)
+    </div>
+    <div class="ok"><strong>Inverse</strong> : \(\;A\,e^{-at}+B\,e^{-bt}+C\,t\,e^{-bt}\)</div>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="complex-poles">Pôles complexes — identifier \(\alpha\) et \(\omega\)</div>
+    <div class="f">
+      \[F(p)=\frac{N(p)}{(p+a)\bigl[(p+\alpha)^2+\omega^2\bigr]}=\frac{K}{p+a}+\frac{Ap+B}{(p+\alpha)^2+\omega^2}\]
+      \(K\) : cover-up en \(p=-a\) &nbsp;·&nbsp; \(A,B\) : identification des coefficients
+      \[\frac{Ap+B}{(p+\alpha)^2+\omega^2}=\frac{A(p+\alpha)}{(p+\alpha)^2+\omega^2}+\frac{B-A\alpha}{\omega}\cdot\frac{\omega}{(p+\alpha)^2+\omega^2}\]
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="complete-square">Compléter le carré — cas fréquents</div>
+    <div class="f">
+      \[p^2+4p+6\;\to\;(p+2)^2+2,\quad\alpha=2,\;\omega=\sqrt{2}\]
+      \[p^2+4p+5\;\to\;(p+2)^2+1,\quad\alpha=2,\;\omega=1\]
+      \[p^2+6p+13\;\to\;(p+3)^2+4,\quad\alpha=3,\;\omega=2\]
+      \[p^2-2p+2\;\to\;(p-1)^2+1,\quad\alpha=-1,\;\omega=1\;\leftarrow\text{instable !}\]
+    </div>
+    <div class="warn">\(\alpha<0\) → <strong>pôle à droite du plan complexe</strong> → <strong>système instable</strong>.</div>
+  </div>
+
+</div>
+
+
+
+
+<!-- ══════════ 🟪 EDO ══════════ -->
+<div class="panel" id="panel-edo">
+
+  <div class="card">
+    <div class="ct">Idée clé</div>
+    <div class="f">
+      Résoudre l'<strong>EDO complètement</strong> : passage en <strong>Laplace</strong>, gestion des <strong>CI</strong>, isolement de <strong>\(Y(p)\)</strong>, puis retour dans le temps.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="edo-laplace">EDO → Laplace — algorithme</div>
+    <div class="step">
+      <div class="sn">1</div>
+      <div class="sb">Appliquer \(\mathcal{L}\{\cdot\}\) avec les <strong>CI</strong> :
+        \[\mathcal{L}\{y''\}=p^2Y(p)-p\,y(0)-y'(0)\]
+      </div>
+    </div>
+    <div class="step"><div class="sn">2</div><div class="sb">Regrouper : <strong>\(Y(p)\)</strong>\(\cdot[\text{dénominateur}]=g(\text{CI},\;\text{second membre})\)</div></div>
+    <div class="step"><div class="sn">3</div><div class="sb"><strong>Éléments simples</strong>, puis \(\mathcal{L}^{-1}\)</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="ct" data-example-key="ci-terms">CI non nulles — ne pas oublier</div>
+      <div class="f">
+        \[\mathcal{L}\{y'\}=pY(p)-y(0)\]
+        \[\mathcal{L}\{y''\}=p^2Y(p)-p\,y(0)-y'(0)\]
+      </div>
+      <div class="warn">Oublier un <strong>terme de CI</strong> fausse toute la suite, même si les calculs algébriques sont corrects.</div>
+    </div>
+    <div class="card">
+      <div class="ct" data-example-key="edo-plan">Plan de résolution</div>
+      <div class="step"><div class="sn">1</div><div class="sb">Passer tout en fonction de <strong>\(Y(p)\)</strong></div></div>
+      <div class="step"><div class="sn">2</div><div class="sb"><strong>Isoler \(Y(p)\)</strong></div></div>
+      <div class="step"><div class="sn">3</div><div class="sb"><strong>Décomposer</strong> si nécessaire</div></div>
+      <div class="step"><div class="sn">4</div><div class="sb">Inverser avec l'onglet <strong>Inverse</strong></div></div>
+    </div>
+  </div>
+
+  <div class="ok" data-example-key="ci-nulles"><strong>CI nulles</strong> : \(\;\mathcal{L}\{y^{(n)}\}=p^n Y(p)\).</div>
+
+</div>
+
+
+<!-- ══════════ ⚙️ SYSTÈMES & RÉPONSES ══════════ -->
+<div class="panel" id="panel-sys">
+
+  <div class="card">
+    <div class="ct" data-example-key="relation-fondamentale">Relation fondamentale</div>
+    <div class="f">
+      \[Y(p)=H(p)\cdot E(p)\]
+      Entrée \(\delta(t)\) → <strong>réponse impulsionnelle</strong> &nbsp;·&nbsp; entrée \(U(t)\) → <strong>réponse indicielle</strong>.
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="ct" data-example-key="system-inputs">Entrées standard — réflexe immédiat</div>
+      <table>
+        <tr><th>Entrée</th><th>\(E(p)\)</th><th>\(Y(p)\)</th></tr>
+        <tr><td class="m">\(\delta(t)\)</td>   <td class="Fp">\(1\)</td>     <td class="Fp">\(H(p)\)</td></tr>
+        <tr><td class="m">\(U(t)\)</td>        <td class="Fp">\(1/p\)</td>   <td class="Fp">\(H(p)/p\)</td></tr>
+        <tr><td class="m">\(t\cdot U(t)\)</td> <td class="Fp">\(1/p^2\)</td> <td class="Fp">\(H(p)/p^2\)</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="ct" data-example-key="values-limits">Valeurs limites</div>
+      <div class="f">
+        \[\text{Valeur initiale :}\quad f(0^+)=\lim_{p\to\infty}p\cdot F(p)\]
+        \[\text{Valeur finale :}\quad\lim_{t\to+\infty}f(t)=\lim_{p\to 0}\,p\cdot F(p)\quad[\text{si stable}]\]
+        \[\text{Entrée }U(t)\;:\quad Y(p)=\frac{H(p)}{p}\;\longrightarrow\;\text{valeur finale}=H(0)\]
+      </div>
+      <div class="warn"><strong>TVF</strong> : vérifier d'abord \(\operatorname{Re}(\text{pôles})<0\).</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="system-orders">Systèmes d'ordre 1 et d'ordre 2</div>
+    <div class="f">
+      \[\textbf{Ordre 1 :}\quad H(p)=\frac{K}{1+\tau p}\]
+      Réponse indicielle : \(\;K\!\left(1-e^{-t/\tau}\right)\) — 63 % atteints à \(t=\tau\)
+    </div>
+    <div class="f">
+      \[\textbf{Ordre 2 :}\quad H(p)=\frac{K\,\omega_n^2}{p^2+2\zeta\omega_n\,p+\omega_n^2}\]
+      \(\zeta>1\;\to\) sur-amorti (pôles réels distincts)<br>
+      \(\zeta=1\;\to\) amorti critique (pôle double)<br>
+      \(0<\zeta<1\;\to\) sous-amorti (pôles complexes conjugués)<br>
+      \(\zeta=0\;\to\) oscillations entretenues
+    </div>
+    <div class="ok">\(\omega_d=\omega_n\sqrt{1-\zeta^2}\) — pulsation pseudo-naturelle</div>
+  </div>
+
+</div>
+
+
+<!-- ══════════ 🔁 SCHÉMAS BLOCS ══════════ -->
+<div class="panel" id="panel-blocs">
+
+  <div class="card">
+    <div class="ct">Idée clé</div>
+    <div class="f">
+      Obtenir <strong>\(H(p)\)</strong> en simplifiant le schéma bloc proprement : <strong>série</strong>, <strong>parallèle</strong>, <strong>rétroaction</strong>, <strong>déplacements de nœuds</strong>.
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="ct" data-example-key="black-formulas">Formules de Black</div>
+      <table>
+        <tr><td class="m">Série</td>               <td class="Fp">\(G_1\cdot G_2\)</td></tr>
+        <tr><td class="m">Parallèle</td>           <td class="Fp">\(G_1+G_2\)</td></tr>
+        <tr><td class="m">Rétroaction \((-)\)</td> <td class="Fp">\(\dfrac{G}{1+GH}\)</td></tr>
+        <tr><td class="m">Rétroaction \((+)\)</td> <td class="Fp">\(\dfrac{G}{1-GH}\)</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="ct" data-example-key="node-shifts">Déplacements de nœuds</div>
+      <table>
+        <tr><th>Opération</th><th>× par</th></tr>
+        <tr><td class="m">Nœud de prise → aval de \(G\)</td>  <td class="Fp">\(1/G\)</td></tr>
+        <tr><td class="m">Nœud de prise → amont de \(G\)</td> <td class="Fp">\(G\)</td></tr>
+        <tr><td class="m">Sommateur → aval de \(G\)</td>      <td class="Fp">\(1/G\)</td></tr>
+        <tr><td class="m">Sommateur → amont de \(G\)</td>     <td class="Fp">\(G\)</td></tr>
+      </table>
+      <div class="warn" style="margin-top:8px">Toujours simplifier la <strong>boucle intérieure</strong> en premier</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="block-edo">EDO → schéma fonctionnel</div>
+    <div class="step"><div class="sn">1</div><div class="sb">Passer en Laplace (<strong>CI = 0</strong>) : \(\dfrac{d}{dt}\to p\), \(\int\to\dfrac{1}{p}\)</div></div>
+    <div class="step"><div class="sn">2</div><div class="sb"><strong>Isoler chaque variable</strong> comme un bloc</div></div>
+    <div class="step"><div class="sn">3</div><div class="sb">Identifier les <strong>rétroactions</strong> → simplifier de l'intérieur vers l'extérieur</div></div>
+  </div>
+
+  <div class="card">
+    <div class="ct" data-example-key="superposition">Plusieurs entrées → superposition</div>
+    <div class="f">
+      \(H_1\) : annuler \(F\) → simplifier → \(S/E\)<br>
+      \(H_2\) : annuler \(E\) → simplifier → \(S/F\)<br>
+      <strong>Résultat</strong> : \(\;S=H_1\cdot E+H_2\cdot F\)
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══════════ ⚡ RÉFLEXES & LECTURE RAPIDE ══════════ -->
+<div class="panel active" id="panel-reflex">
+
+  <div class="card">
+    <div class="ct">Idée clé</div>
+    <div class="f">
+      <strong>Prédire</strong> le type de résultat avant de calculer : <strong>lecture immédiate</strong>, <strong>comportement des pôles</strong>, système excité par une entrée standard, et <strong>contrôle rapide</strong> avant de lancer les étapes lourdes.
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="ct" data-example-key="correspondances-immediates">Correspondances immédiates</div>
+      <table>
+        <tr><td class="Fp">\(\dfrac{1}{p+a}\)</td>                          <td class="ft">\(e^{-at}\)</td></tr>
+        <tr><td class="Fp">\(\dfrac{1}{(p+a)^2}\)</td>                      <td class="ft">\(t\,e^{-at}\)</td></tr>
+        <tr><td class="Fp">\(p^2+\omega^2\)</td>                            <td class="ft">famille \(\sin/\cos\)</td></tr>
+        <tr><td class="Fp">\((p+a)^2+\omega^2\)</td>                        <td class="ft">\(\sin/\cos\) amorti</td></tr>
+      </table>
+      <div class="ok">Objectif : <strong>reconnaître la famille</strong> avant tout calcul.</div>
+    </div>
+    <div class="card">
+      <div class="ct" data-example-key="poles-behavior">Pôles → comportement</div>
+      <table>
+        <tr><td class="m">pôle réel simple</td>          <td class="Fp">expo</td></tr>
+        <tr><td class="m">pôle double</td>               <td class="Fp">\(t\,e^{-at}\)</td></tr>
+        <tr><td class="m">pôles complexes conjugués</td> <td class="Fp">oscillation</td></tr>
+        <tr><td class="m">pôle à droite \((>0)\)</td>    <td class="Fp">instable</td></tr>
+      </table>
+      <div class="warn">Si \(\alpha<0\) dans \((p+\alpha)^2+\omega^2\), alors le <strong>système est instable</strong>.</div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="ct" data-example-key="systems-reading">Systèmes — lecture immédiate</div>
+      <div class="f">
+        \[\delta(t)\;\to\;Y(p)=H(p)\]
+        \[U(t)\;\to\;Y(p)=\frac{H(p)}{p}\]
+        \[H(0)\;\to\;\text{valeur finale pour l'entrée échelon si le système est stable}\]
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct" data-example-key="quick-detection">Détection rapide</div>
+      <div class="step"><div class="sn">1</div><div class="sb">\(\deg(\text{num})\geq\deg(\text{dén})\) → <strong>division euclidienne</strong> d'abord</div></div>
+      <div class="step"><div class="sn">2</div><div class="sb">\(e^{-ap}\) au numérateur → <strong>décalage temporel</strong></div></div>
+      <div class="step"><div class="sn">3</div><div class="sb"><strong>CI non nulles</strong> → termes supplémentaires dans Laplace</div></div>
+      <div class="step"><div class="sn">4</div><div class="sb">\(Y(p)=H(p)E(p)\) → <strong>lecture système / réponse</strong></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">Logique d'utilisation en DS</div>
+    <table>
+      <tr><th>Question</th><th>Onglet</th></tr>
+      <tr><td class="m">transformée directe</td>  <td class="Fp">2 · Transformées</td></tr>
+      <tr><td class="m">signal avec \(U(t-a)\)</td> <td class="Fp">3 · Décalages</td></tr>
+      <tr><td class="m">inverse compliquée</td>   <td class="Fp">4 · Inverse</td></tr>
+      <tr><td class="m">EDO</td>                   <td class="Fp">5 · EDO</td></tr>
+      <tr><td class="m">réponse système</td>      <td class="Fp">6 · Systèmes</td></tr>
+      <tr><td class="m">schéma bloc</td>          <td class="Fp">7 · Schémas</td></tr>
+    </table>
+  </div>
+
+  <div class="ok" data-example-key="stability-checks"><strong>Réflexe final</strong> : <strong>stabilité</strong>, <strong>normalisation</strong>, et cohérence rapide avec <strong>valeur initiale</strong> ou <strong>valeur finale</strong> si possible.</div>
+
+</div>
+
+
+</main>
+<div id="example-modal" class="example-modal" hidden>
+  <div class="example-modal-backdrop" data-example-close="true"></div>
+  <div class="example-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="example-modal-title">
+    <div class="example-modal-header">
+      <div class="example-modal-copyhead">
+        <div id="example-modal-kicker" class="example-modal-kicker">2 exemples classiques</div>
+        <h2 id="example-modal-title" class="example-modal-title">Exemples</h2>
+      </div>
+      <button id="example-modal-close" class="example-modal-close" type="button" aria-label="Fermer les exemples">Fermer</button>
+    </div>
+    <div id="example-modal-body" class="example-modal-body"></div>
+  </div>
+</div>
+<script src="assets/js/fiche-laplace.js"></script>
+</div>
+</body>
+</html>
+
